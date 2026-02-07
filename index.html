@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Włoskie Delikatesy - Zamówienia i Lista Zakupów</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon-192x192.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --italy-green: #008C45;
+            --italy-white: #F4F5F0;
+            --italy-red: #CD212A;
+            --dark-text: #333333;
+            --light-text: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+            --purchased-bg: #f0fff0;
+            --not-purchased-bg: #fff8f0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--italy-white);
+            color: var(--dark-text);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+        
+        .app-header {
+            background: linear-gradient(to right, var(--italy-green) 33%, var(--italy-white) 33%, var(--italy-white) 66%, var(--italy-red) 66%);
+            color: var(--dark-text);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        
+        .app-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+        }
+        
+        .app-header p {
+            font-size: 1rem;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: var(--border-radius);
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background-color: var(--italy-white);
+            border-bottom: 2px solid var(--italy-green);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            flex: 1;
+            min-width: 140px;
+            padding: 0.8rem 0.5rem;
+            text-align: center;
+            background-color: var(--italy-white);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--dark-text);
+            font-size: 0.9rem;
+        }
+        
+        .nav-tab:hover {
+            background-color: rgba(0, 140, 69, 0.1);
+        }
+        
+        .nav-tab.active {
+            background-color: var(--italy-green);
+            color: var(--light-text);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 1.5rem;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .section-title {
+            color: var(--italy-green);
+            border-bottom: 2px solid var(--italy-red);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--italy-green);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--italy-green);
+            outline: none;
+        }
+        
+        .product-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            padding: 1rem;
+            background-color: rgba(0, 140, 69, 0.05);
+            border-radius: var(--border-radius);
+        }
+        
+        .product-name {
+            flex: 3;
+            min-width: 200px;
+        }
+        
+        .product-quantity {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .product-unit {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .product-price-container {
+            flex: 2;
+            min-width: 200px;
+        }
+        
+        .price-fields {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.3rem;
+        }
+        
+        .price-fields input {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .remove-product {
+            flex: 0 0 40px;
+            background-color: var(--italy-red);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            height: 42px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .remove-product:hover {
+            background-color: #a61a22;
+        }
+        
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--italy-green);
+            color: var(--light-text);
+        }
+        
+        .btn-primary:hover {
+            background-color: #006d37;
+        }
+        
+        .btn-secondary {
+            background-color: var(--italy-red);
+            color: var(--light-text);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #a61a22;
+        }
+        
+        .btn-add {
+            background-color: var(--italy-green);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .orders-list {
+            margin-top: 1.5rem;
+        }
+        
+        .order-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--italy-green);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .order-id {
+            font-weight: bold;
+            color: var(--italy-green);
+            font-size: 1.1rem;
+        }
+        
+        .order-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .order-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-new {
+            background-color: #ffeb3b;
+            color: #333;
+        }
+        
+        .status-processing {
+            background-color: #2196f3;
+            color: white;
+        }
+        
+        .status-completed {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .order-products {
+            margin-top: 0.8rem;
+        }
+        
+        .order-product-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding-top: 0.8rem;
+            border-top: 2px solid var(--italy-red);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .order-actions .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #ccc;
+        }
+        
+        .shopping-list {
+            margin-top: 1.5rem;
+        }
+        
+        .shopping-list-item {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .shopping-list-item.purchased {
+            background-color: var(--purchased-bg);
+            opacity: 0.8;
+        }
+        
+        .shopping-list-item.not-purchased {
+            background-color: var(--not-purchased-bg);
+        }
+        
+        .shopping-list-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: var(--italy-green);
+        }
+        
+        .shopping-list-details {
+            flex: 1;
+        }
+        
+        .shopping-list-product-name {
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+            color: var(--italy-green);
+        }
+        
+        .shopping-list-product-info {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .shopping-list-quantity {
+            font-weight: bold;
+            color: var(--italy-red);
+        }
+        
+        .shopping-list-orders {
+            font-style: italic;
+        }
+        
+        .shopping-list-summary {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .shopping-list-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .report-options {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .report-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .print-area {
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .print-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 3px solid var(--italy-green);
+            padding-bottom: 1rem;
+        }
+        
+        .print-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--italy-green);
+            margin-bottom: 0.5rem;
+        }
+        
+        .print-title {
+            font-size: 1.5rem;
+            color: var(--dark-text);
+        }
+        
+        .print-date {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        
+        .print-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+        
+        .print-table th {
+            background-color: var(--italy-green);
+            color: white;
+            padding: 0.8rem;
+            text-align: left;
+        }
+        
+        .print-table td {
+            padding: 0.8rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .print-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .print-total {
+            text-align: right;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--italy-red);
+        }
+        
+        .print-footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .install-prompt {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--italy-green);
+            color: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: none;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        .install-prompt button {
+            background-color: white;
+            color: var(--italy-green);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            margin-top: 0.5rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .data-management {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .data-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-controls select, .filter-controls button {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            body {
+                background-color: white;
+            }
+            
+            .print-area {
+                box-shadow: none;
+                padding: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .product-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .product-name, .product-quantity, .product-unit, .product-price-container {
+                flex: 1 1 100%;
+            }
+            
+            .report-controls {
+                flex-direction: column;
+            }
+            
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .nav-tab {
+                min-width: 120px;
+                font-size: 0.8rem;
+                padding: 0.6rem 0.3rem;
+            }
+            
+            .shopping-list-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .shopping-list-product-info {
+                flex-direction: column;
+                gap: 0.3rem;
+            }
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--italy-green);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            z-index: 1001;
+            display: none;
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { bottom: -50px; opacity: 0; }
+            to { bottom: 20px; opacity: 1; }
+        }
+        
+        .unit-price-info {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <h1><i class="fas fa-wine-bottle"></i> Włoskie Delikatesy</h1>
+        <p>System zarządzania zamówieniami i lista zakupów</p>
+    </header>
+    
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="new-order">
+            <i class="fas fa-plus-circle"></i> Nowe zamówienie
+        </button>
+        <button class="nav-tab" data-tab="orders">
+            <i class="fas fa-list"></i> Lista zamówień
+        </button>
+        <button class="nav-tab" data-tab="shopping-list">
+            <i class="fas fa-shopping-cart"></i> Lista zakupów
+        </button>
+        <button class="nav-tab" data-tab="reports">
+            <i class="fas fa-chart-bar"></i> Raporty
+        </button>
+        <button class="nav-tab" data-tab="settings">
+            <i class="fas fa-cog"></i> Ustawienia
+        </button>
+    </div>
+    
+    <main>
+        <!-- Sekcja nowego zamówienia -->
+        <section id="new-order" class="tab-content active">
+            <h2 class="section-title">Nowe zamówienie</h2>
+            
+            <div class="form-group">
+                <label for="client-name">Imię i nazwisko klienta</label>
+                <input type="text" id="client-name" placeholder="Wpisz imię i nazwisko klienta">
+            </div>
+            
+            <div class="form-group">
+                <label for="client-phone">Telefon kontaktowy</label>
+                <input type="tel" id="client-phone" placeholder="Wpisz numer telefonu">
+            </div>
+            
+            <div class="form-group">
+                <label for="order-date">Data zamówienia</label>
+                <input type="date" id="order-date" value="">
+            </div>
+            
+            <div class="form-group">
+                <label for="order-notes">Uwagi do zamówienia</label>
+                <textarea id="order-notes" rows="3" placeholder="Dodaj uwagi do zamówienia..."></textarea>
+            </div>
+            
+            <h3 class="section-title">Produkty w zamówieniu</h3>
+            
+            <div id="products-container">
+                <!-- Produkty będą dodawane dynamicznie -->
+            </div>
+            
+            <button id="add-product" class="btn-add">
+                <i class="fas fa-plus"></i> Dodaj produkt
+            </button>
+            
+            <div class="order-summary">
+                <div class="order-total">
+                    <span>Łączna wartość zamówienia:</span>
+                    <span id="order-total">0.00 zł</span>
+                </div>
+            </div>
+            
+            <div class="form-group" style="margin-top: 2rem;">
+                <button id="save-order" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Zapisz zamówienie
+                </button>
+                <button id="reset-form" class="btn btn-secondary">
+                    <i class="fas fa-redo"></i> Wyczyść formularz
+                </button>
+            </div>
+        </section>
+        
+        <!-- Sekcja listy zamówień -->
+        <section id="ord
